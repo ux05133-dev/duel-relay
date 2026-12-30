@@ -67,6 +67,13 @@ function leave(ws) {
 }
 
 const server = http.createServer((req, res) => {
+  if (req.url === '/status') {
+    // hanya server umum; kode room pribadi tidak dibocorkan
+    const out = {};
+    for (const [code, room] of rooms) if (code.startsWith('NEWC-')) out[code] = room.peers.size;
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ rooms: out }));
+  }
   res.writeHead(200, { 'Content-Type': 'text/plain' });
   res.end('relay ok, room aktif: ' + rooms.size);
 });
